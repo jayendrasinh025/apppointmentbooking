@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Multi-tenant clinic configuration including timezone and contact details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "timezone": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "hoursSummary": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "timezone", "phone", "email", "address", "hoursSummary", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Authenticated clinic staff record linking Firebase Auth UID to clinic and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["clinic_admin", "receptionist"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "clinicId", "fullName", "email", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Clinic physician profile, offered services, and weekly working hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qualifications": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "serviceIds": { "type": "array", "description": "Up to 20 active service IDs offered by this doctor." },
+        "weeklySchedule": { "type": "object", "description": "Map of weekday keys 0..6 to enabled, startTime, endTime." },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "name", "qualifications", "specialty", "description", "imageUrl", "serviceIds", "weeklySchedule", "isActive", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Bookable clinical service with duration, buffer time, and consultation fee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "durationMinutes": { "type": "integer" },
+        "bufferMinutes": { "type": "integer" },
+        "priceInr": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "name", "description", "durationMinutes", "bufferMinutes", "priceInr", "isActive", "createdAt", "updatedAt"]
+    },
+    "DoctorBreak": {
+      "title": "DoctorBreak",
+      "description": "Date-specific break or blocked time range for a doctor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "endTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "doctorId", "date", "startTime", "endTime", "reason", "createdAt"]
+    },
+    "ClinicHoliday": {
+      "title": "ClinicHoliday",
+      "description": "Clinic-wide holiday blocking all bookings for a date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "date", "reason", "createdAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "PII-free 15-minute atomic lock document preventing overlapping bookings for a doctor.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "slotTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "slotCode": { "type": "string", "pattern": "^[0-9]{4}$", "maxLength": 4 },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "doctorId", "date", "slotTime", "slotCode", "appointmentId", "createdAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Private patient appointment record restricted to authorized clinic staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "bookingReference": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^[A-Z0-9-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "durationMinutes": { "type": "integer" },
+        "bufferMinutes": { "type": "integer" },
+        "priceInr": { "type": "integer" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "patientPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "patientEmail": { "type": "string", "maxLength": 120 },
+        "appointmentDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "startCode": { "type": "string", "pattern": "^[0-9]{4}$", "maxLength": 4 },
+        "endTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "bufferEndTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "maxLength": 5 },
+        "lockIds": { "type": "array", "description": "Bounded list (1..24) of SlotLock IDs held by this booking." },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "bookingReference", "clinicId", "doctorId", "serviceId",
+        "doctorName", "serviceName", "durationMinutes", "bufferMinutes", "priceInr",
+        "patientName", "patientPhone", "patientEmail",
+        "appointmentDate", "startTime", "startCode", "endTime", "bufferEndTime", "lockIds",
+        "status", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Public contact message readable only by clinic staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "name", "phone", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Active clinic directory and configuration."
+    },
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Clinic staff role and active status mapping."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Doctor profiles, offered services, and weekly working hours."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Clinic services with duration, buffer time, and consultation fees."
+    },
+    "/doctor_breaks/{breakId}": {
+      "schema": { "$ref": "#/entities/DoctorBreak" },
+      "description": "Date-specific doctor break windows."
+    },
+    "/clinic_holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/ClinicHoliday" },
+      "description": "Clinic-wide holiday dates."
+    },
+    "/slot_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "PII-free atomic 15-minute slot locks preventing double bookings."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Private patient bookings accessible only to active clinic staff."
+    },
+    "/contact_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Patient contact form submissions readable only by clinic staff."
+    }
+  }
+}

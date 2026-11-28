@@ -1,0 +1,6 @@
+{
+  "name": "Aarogyam Skin & Laser Clinic — Nexbot Booking Platform",
+  "description": "Multi-clinic appointment booking platform and protected clinical operations dashboard demonstrated for Aarogyam Skin & Laser Clinic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
